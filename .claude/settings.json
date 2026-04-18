@@ -1,0 +1,19 @@
+{
+  "enabledPlugins": {
+    "context7@claude-plugins-official": true
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -c '{tool: .tool_name, input: .tool_input, at: (now | todate)}' | { read -r entry; f=tool-used.json; tmp=$(mktemp); { [ -s \"$f\" ] && cat \"$f\" || echo \"[]\"; } | jq --argjson e \"$entry\" '. + [$e]' > \"$tmp\" && mv \"$tmp\" \"$f\"; } 2>/dev/null || true",
+            "statusMessage": "Logging tool use..."
+          }
+        ]
+      }
+    ]
+  }
+}

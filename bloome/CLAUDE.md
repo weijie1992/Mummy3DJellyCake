@@ -100,11 +100,13 @@ Fonts: `font-serif` (Cormorant Garamond), `font-sans` (DM Sans, default), `font-
 Schema at `prisma/schema.prisma` — PostgreSQL. Models: `User`, `Collection`, `Product`, `ProductImage`, `CartItem`, `Order`, `OrderItem`, `Review`. The DB schema is complete but **no API routes exist yet** — the frontend reads from the hardcoded store, not Prisma.
 
 ```bash
-npx prisma migrate dev --name <name>   # Apply migrations
-npx prisma studio                      # Browse data
+docker compose up -d          # Start local Postgres (bloome:bloome@localhost:5432/bloome)
+npm run db:migrate            # Create and apply a new migration
+npm run db:seed               # Seed all collections + products from prisma/seed.ts
+npm run db:studio             # Open Prisma Studio in browser
 ```
 
-Requires `DATABASE_URL` in `.env` (see `.env.example`).
+Requires `DATABASE_URL` in `.env` (see `.env.example`). The seed script uses `upsert` so it's safe to re-run.
 
 ## What's stubbed / not real yet
 

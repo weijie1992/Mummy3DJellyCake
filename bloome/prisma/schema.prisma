@@ -1,0 +1,171 @@
+// Bloomé — Prisma schema for PostgreSQL
+// Run: npx prisma migrate dev --name init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Auth ───────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  avatar        String?
+  provider      String    @default("email") // "email" | "google"
+  providerId    String?   // OAuth provider user ID
+  passwordHash  String?   // null for OAuth users
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  orders        Order[]
+  cartItems     CartItem[]
+  reviews       Review[]
+}
+
+// ─── Catalog ─────────────────────────────────────────────────────────────────
+
+model Collection {
+  id        String    @id @default(cuid())
+  slug      String    @unique   // "signature" | "petite" | "seasonal"
+  name      String
+  sortOrder Int       @default(0)
+  products  Product[]
+}
+
+model Product {
+  id           String     @id @default(cuid())
+  slug         String     @unique  // e.g. "peony-dome"
+  name         String
+  tagline      String
+  blurb        String     @db.Text
+  price        Decimal    @db.Decimal(10, 2)
+  size         String     // e.g. "6\" · serves 8"
+  servings     Int
+  flavor       String
+  allergens    String     @default("Contains tree nuts")
+  keepsDays    Int        @default(3)
+  palette      Json       // String[] — hex colour palette
+  bgGradient   String     @db.Text  // CSS gradient string
+  isActive     Boolean    @default(true)
+  isFeatured   Boolean    @default(false)
+  sortOrder    Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  collectionId String?
+  collection   Collection? @relation(fields: [collectionId], references: [id])
+
+  images       ProductImage[]
+  orderItems   OrderItem[]
+  cartItems    CartItem[]
+  reviews      Review[]
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  alt       String?
+  position  Int      @default(0)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+// ─── Cart ────────────────────────────────────────────────────────────────────
+
+model CartItem {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  qty       Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+// ─── Orders ──────────────────────────────────────────────────────────────────
+
+model Order {
+  id          String      @id @default(cuid())
+  orderNumber String      @unique  // e.g. "BL-04718"
+  userId      String
+  status      OrderStatus @default(PENDING)
+  subtotal    Decimal     @db.Decimal(10, 2)
+  deliveryFee Decimal     @db.Decimal(10, 2) @default(0)
+  total       Decimal     @db.Decimal(10, 2)
+
+  // Fulfillment
+  fulfillment  FulfillmentType @default(PICKUP)
+  pickupDate   DateTime?
+  pickupWindow String?         // e.g. "10am–12pm"
+  address      String?
+  city         String?
+  zip          String?
+
+  // Gift options
+  isGift    Boolean @default(false)
+  giftNote  String? @db.Text
+
+  // Contact (snapshot at order time)
+  contactEmail String
+  contactName  String
+  contactPhone String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User        @relation(fields: [userId], references: [id])
+  items OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  qty       Int
+  unitPrice Decimal @db.Decimal(10, 2)  // price snapshot at order time
+  total     Decimal @db.Decimal(10, 2)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+}
+
+// ─── Reviews ─────────────────────────────────────────────────────────────────
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  rating    Int      // 1–5
+  body      String   @db.Text
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  COLLECTED
+  CANCELLED
+}
+
+enum FulfillmentType {
+  PICKUP
+  DELIVERY
+}

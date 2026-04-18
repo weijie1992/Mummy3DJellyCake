@@ -18,18 +18,53 @@ function handleAdd() {
   setTimeout(() => { justAdded.value = false }, 1800)
 }
 
-useHead(() => ({ title: `${cake.value.name} — Bloomé` }))
+useSeo({
+  title: cake.value.name,
+  description: `${cake.value.tagline}. ${cake.value.blurb} ${cake.value.flavor}. ${cake.value.size}. $${cake.value.price}.`,
+  canonicalPath: `/shop/${cake.value.id}`,
+  ogType: 'product',
+})
+
+// JSON-LD structured data — Product schema
+useHead(() => ({
+  script: [
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: cake.value.name,
+        description: cake.value.blurb,
+        brand: { '@type': 'Brand', name: 'Bloomé' },
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'USD',
+          price: cake.value.price,
+          availability: 'https://schema.org/InStock',
+          seller: { '@type': 'Organization', name: 'Bloomé Studio' },
+        },
+        additionalProperty: [
+          { '@type': 'PropertyValue', name: 'Flavor', value: cake.value.flavor },
+          { '@type': 'PropertyValue', name: 'Size', value: cake.value.size },
+          { '@type': 'PropertyValue', name: 'Allergens', value: 'Contains tree nuts' },
+        ],
+      }),
+    },
+  ],
+}))
 </script>
 
 <template>
   <main class="px-10 pt-5 pb-20">
     <div class="max-w-8xl mx-auto">
       <!-- Breadcrumb -->
-      <div class="font-mono-design mb-8" style="color: var(--ink-mute)">
-        <NuxtLink to="/shop" style="color: inherit">Shop</NuxtLink>
-        {{ ' / ' }}
-        <span style="color: var(--ink)">{{ cake.name }}</span>
-      </div>
+      <nav aria-label="Breadcrumb" class="font-mono-design mb-8" style="color: var(--ink-mute)">
+        <ol class="flex items-center gap-1 list-none p-0 m-0">
+          <li><NuxtLink to="/shop" style="color: inherit">Shop</NuxtLink></li>
+          <li aria-hidden="true" class="mx-1">/</li>
+          <li><span style="color: var(--ink)" aria-current="page">{{ cake.name }}</span></li>
+        </ol>
+      </nav>
 
       <div class="grid gap-20" style="grid-template-columns: 1.2fr 1fr">
         <!-- Image column -->
@@ -157,9 +192,9 @@ useHead(() => ({ title: `${cake.value.name} — Bloomé` }))
       <!-- Related -->
       <div class="mt-[140px]">
         <div class="font-mono-design mb-4" style="color: var(--ink-mute)">Also in the catalog</div>
-        <h3 class="font-serif font-light mb-10" style="font-size: 40px">
+        <h2 class="font-serif font-light mb-10" style="font-size: 40px">
           <em>You might also love</em>
-        </h3>
+        </h2>
         <div class="grid gap-8" style="grid-template-columns: repeat(3, 1fr)">
           <NuxtLink
             v-for="c in related"

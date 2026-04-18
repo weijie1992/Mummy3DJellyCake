@@ -24,6 +24,7 @@ const links = [
 <template>
   <header
     class="sticky top-0 z-40 transition-all duration-200"
+    role="banner"
     :style="{
       background: scrolled ? 'oklch(98.5% 0.008 60 / 0.88)' : 'transparent',
       backdropFilter: scrolled ? 'blur(14px) saturate(1.2)' : 'none',
@@ -32,7 +33,7 @@ const links = [
   >
     <div class="max-w-8xl mx-auto px-10 py-5 grid items-center gap-10" style="grid-template-columns: 1fr auto 1fr">
       <!-- Left nav -->
-      <nav class="flex gap-7">
+      <nav class="flex gap-7" aria-label="Primary navigation">
         <NuxtLink
           v-for="link in links.slice(0, 2)"
           :key="link.to"
@@ -53,7 +54,7 @@ const links = [
       </NuxtLink>
 
       <!-- Right nav -->
-      <nav class="flex gap-7 justify-end items-center">
+      <nav class="flex gap-7 justify-end items-center" aria-label="Secondary navigation">
         <NuxtLink
           v-for="link in links.slice(2)"
           :key="link.to"
@@ -69,6 +70,7 @@ const links = [
           to="/account"
           class="flex items-center gap-1.5 text-[13px] tracking-wider"
           style="color: var(--ink-soft)"
+          aria-label="My account"
         >
           <AppIcon name="user" :size="16" />
         </NuxtLink>
@@ -92,6 +94,7 @@ const links = [
             v-if="cart.count > 0"
             class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-medium text-white"
             style="background: var(--rose)"
+            :aria-label="`${cart.count} items in cart`"
           >{{ cart.count }}</span>
         </button>
       </nav>

@@ -4,7 +4,12 @@ definePageMeta({ layout: false })
 const route = useRoute()
 const orderId = computed(() => route.query.order as string || 'BL-04718')
 
-useHead({ title: 'Order Confirmed — Bloomé' })
+useSeo({
+  title: 'Order Confirmed',
+  description: 'Your Bloomé order has been placed.',
+  canonicalPath: '/confirmation',
+  robots: 'noindex, nofollow',
+})
 </script>
 
 <template>

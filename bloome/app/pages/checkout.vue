@@ -26,7 +26,12 @@ async function placeOrder() {
   await router.push(`/confirmation?order=${newId}`)
 }
 
-useHead({ title: 'Checkout — Bloomé' })
+useSeo({
+  title: 'Checkout',
+  description: 'Complete your Bloomé order.',
+  canonicalPath: '/checkout',
+  robots: 'noindex, nofollow',
+})
 </script>
 
 <template>

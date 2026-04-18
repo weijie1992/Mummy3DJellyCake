@@ -4,6 +4,12 @@ import { useCartStore } from '~/stores/cart'
 
 const cart = useCartStore()
 const featured = CAKES.slice(0, 3)
+
+useSeo({
+  title: 'Bloomé — Edible Gardens',
+  description: 'Handmade translucent flower jelly cakes made to order in Brooklyn. Eight blooms for Spring 2026 — order 48 hours ahead, collected the same morning.',
+  canonicalPath: '/',
+})
 </script>
 
 <template>

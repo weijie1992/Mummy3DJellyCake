@@ -13,7 +13,12 @@ function logout() {
   router.push('/')
 }
 
-useHead({ title: 'My Account — Bloomé' })
+useSeo({
+  title: 'My Account',
+  description: 'Manage your Bloomé orders and profile.',
+  canonicalPath: '/account',
+  robots: 'noindex, nofollow',
+})
 
 const orders = [
   { id: 'BL-04718', date: 'Apr 18, 2026', status: 'Ready for pickup', total: 94, items: ['Jade Orchid'] },

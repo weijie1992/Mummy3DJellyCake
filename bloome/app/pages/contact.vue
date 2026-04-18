@@ -1,5 +1,9 @@
 <script setup lang="ts">
-useHead({ title: 'Contact — Bloomé' })
+useSeo({
+  title: 'Contact',
+  description: 'Questions about orders, allergens, or pickup windows? Get in touch with the Bloomé studio. We respond within one business day.',
+  canonicalPath: '/contact',
+})
 
 const form = reactive({ name: '', email: '', subject: '', message: '' })
 const sent = ref(false)

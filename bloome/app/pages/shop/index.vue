@@ -9,6 +9,13 @@ const collection = ref('all')
 const sort = ref('featured')
 const view = ref<'grid' | 'list'>('grid')
 
+useSeo({
+  title: 'Shop — Jelly Cake Catalog',
+  description: 'Browse all eight Bloomé jelly cakes for Spring 2026. Rose lychee, matcha yuzu, pandan coconut and more. Made to order in Brooklyn, pickup available.',
+  canonicalPath: '/shop',
+  ogType: 'website',
+})
+
 const filtered = computed(() => products.getFiltered(collection.value, sort.value))
 </script>
 

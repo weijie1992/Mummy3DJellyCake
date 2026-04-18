@@ -1,2 +1,10 @@
-User-Agent: *
-Disallow:
+User-agent: *
+Allow: /
+
+# Disallow private/transactional pages — no SEO value
+Disallow: /checkout
+Disallow: /confirmation
+Disallow: /account
+
+# Sitemap location
+Sitemap: https://bloome.studio/sitemap.xml

@@ -1,5 +1,9 @@
 <script setup lang="ts">
-useHead({ title: 'Our Story — Bloomé' })
+useSeo({
+  title: 'Our Story',
+  description: 'Bloomé is a small Brooklyn studio making translucent flower jelly cakes by hand, one at a time. Started in 2022. Twelve cakes a day, made to order.',
+  canonicalPath: '/about',
+})
 </script>
 
 <template>
